@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  # ──────────────────────────────────────────────
+  #  Backend — FastAPI + Scraper Engine
+  # ──────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    container_name: scrapehub_backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - scrapehub_db_data:/app/database
+    networks:
+      - scrapehub_net
+
+  # ──────────────────────────────────────────────
+  #  Frontend — React / Vite (Nginx SPA)
+  # ──────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: scrapehub_frontend
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - scrapehub_net
+
+volumes:
+  scrapehub_db_data:
+    driver: local
+
+networks:
+  scrapehub_net:
+    driver: bridge
